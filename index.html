@@ -101,7 +101,7 @@
 
         /* HOME */
         .home-title {
-            font-size: 28px;
+            font-size: 24px;
             margin: 20px 0;
             text-align: center;
             flex-shrink: 0;
@@ -120,9 +120,9 @@
             padding: 20px 10px;
             background: var(--card-bg);
             border: 1px solid #333;
-            border-radius: 16px;
+            border-radius: 14px;
             color: var(--white);
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             text-align: center;
             cursor: pointer;
@@ -137,7 +137,7 @@
         /* DUEL */
         .duel-container {
             display: flex;
-            gap: 15px;
+            gap: 10px;
             width: 95%;
             max-width: 600px;
             justify-content: center;
@@ -372,6 +372,7 @@
     const TMDB_KEY = '07d18de416ced4550e848d8c3ebd444e';
     const BASE_URL = 'https://api.themoviedb.org/3';
 
+    // Removed: animation, family, musical, tvmovie
     const GENRES = {
         action: 28, adventure: 16, comedy: 35,
         crime: 80, documentary: 99, drama: 18,
@@ -379,6 +380,8 @@
         mystery: 53, romance: 10749, scifi: 878,
         thriller: 53, war: 10751, western: 37
     };
+
+    const SMALL_GENRES = []; // Not used anymore with current genres
 
     let pool = [];
     let poolIdx = 0;
@@ -424,8 +427,8 @@
         }
 
         try {
-            const minRating = 6;
-            const minVotes = 100;
+            const minRating = 5;
+            const minVotes = 20;
 
             const favorites = getFavs();
             let allResults = [];
