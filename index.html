@@ -50,6 +50,9 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             cursor: pointer;
+            border: none;
+            background: none;
+            padding: 0;
         }
 
         .btn-cabinet-top {
@@ -247,7 +250,7 @@
 <body class="tg-app">
 
     <header>
-        <div class="logo" onclick="goHome()">CineMatch AI</div>
+        <button class="logo" onclick="goHome()">CineMatch AI</button>
         <button class="btn-cabinet-top" onclick="goCabinet()">&#128100; Cabinet</button>
     </header>
 
@@ -324,8 +327,7 @@
         document.getElementById('duel-box').innerHTML = '';
 
         try {
-            // Quality filter: vote_count >= 100, vote_average >= 6
-            // Animation adjusted to be slightly more lenient to ensure list isn't empty
+            // Quality settings: lower vote_count for Animation to ensure variety
             let minRating = (genreKey === 'animation') ? 5 : 6;
             let minVotes = (genreKey === 'animation') ? 50 : 100;
 
@@ -348,7 +350,7 @@
             poolIdx = 0;
 
             if (pool.length < 2) {
-                alert("Not enough high-quality movies in this category. Try another!");
+                alert("Not enough high-quality movies in this category.");
                 goHome();
                 return;
             }
@@ -375,10 +377,8 @@
             box.appendChild(c1);
             box.appendChild(c2);
 
-            // ANIMATION FIX: 
-            // If we click Left card (c1), Right card (c2) flies Right.
+            // Fixed flight direction
             c1.onclick = () => pick(c1, c2, 'right');
-            // If we click Right card (c2), Left card (c1) flies Left.
             c2.onclick = () => pick(c2, c1, 'left');
         } else if (duelWinner) {
             box.innerHTML = `<div class="duel-card"><div class="duel-genre">WINNER</div><div class="duel-title">${duelWinner.t}</div><div class="duel-desc">${duelWinner.d}</div></div>`;
