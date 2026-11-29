@@ -337,65 +337,96 @@
         document.getElementById('duel-box').innerHTML = '';
 
         try {
-            // Logic: Fetch movies without TMDB's URL filters. We'll filter them in JS.
-            let minRating = (genreKey === 'animation') ? 5 : 6;
-            let minVotes = SMALL_GENRES.includes(genreKey) ? 30 : 100;
+            const isSmall = SMALL_GENRES.includes(genreKey);
+            const minRating = isSmall ? 4 : 5;
+            const minVotes  = isSmall ? 5 : 20;
+            const maxPages  = isSmall ? 5 : 3;   
+            const TARGET    = 20;                
 
-            // Fetch page 1
-            let response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&page=1`);
-            let data = await response.json();
-            
             const favorites = getFavs();
-            let results = data.results
-                .filter(m => (m.vote_average >= minRating) && (m.vote_count >= minVotes) && !favorites.some(f => String(f.id) === String(m.id)))
-                .map(m => ({
-                    id: String(m.id),
-                    t: m.title,
-                    y: m.release_date ? m.release_date.split('-')[0] : 'N/A',
-                    g: genreKey,
-                    d: m.overview,
-                    p: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Poster'
-                }));
+            let allResults  = [];
 
-            console.log(`Page 1 filtered results: ${results.length}`);
+            // --- Основной цикл с серверными фильтрами ---
+            for (let page = 1; page <= maxPages; page++) {
+                const url = `${BASE_URL}/discover/movie}`
+                    + `?api_key=${TMDB_KEY}`
+                    + `&with_genres=${GENRES[genreKey]}`
+                    + `&sort_by=vote_average.desc`
+                    + `&vote_count.gte=${minVotes}`
+                    + `&vote_average.gte=${minRating}`
+                    + `&page=${page}`;
 
-            // If results are too few, fetch page 2
-            if (results.length < 2) {
-                response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&page=2`);
-                data = await response.json();
-                results = data.results
-                    .filter(m => (m.vote_average >= minRating) && (m.vote_count >= minVotes) && !favorites.some(f => String(f.id) === String(m.id)))
+                const response = await fetch(url);
+                if (!response.ok) break;
+                const data = await response.json();
+                const batch = data.results || [];
+
+                const pageResults = batch
+                    .filter(m => !favorites.some(f => String(f.id) === String(m.id)))
                     .map(m => ({
                         id: String(m.id),
-                        t: m.title,
-                        y: m.release_date ? m.release_date.split('-')[0] : 'N/A',
-                        g: genreKey,
-                        d: m.overview,
-                        p: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Poster'
+                        t:  m.title,
+                        y:  m.release_date ? m.release_date.split('-')[0] : 'N/A',
+                        g:  genreKey,
+                        d:  m.overview || 'No description available.',
+                        p:  m.poster_path
+                            ? `https://image.tmdb.org/t/p/w500${m.poster_path}`
+                            : 'https://via.placeholder.com/500x750?text=No+Poster'
                     }));
-                console.log(`Page 2 filtered results: ${results.length}`);
-            }
 
-            pool = results;
-            pool.sort(() => Math.random() - 0.5);
-            poolIdx = 0;
+            allResults = allResults.concat(pageResults);
 
-            if (pool.length < 2) {
-                alert("Not enough high-quality movies in this category.");
-                goHome();
-                return;
-            }
-
-            duelWinner = pool.splice(0, 1)[0];
-            duelChallenger = pool.splice(0, 1)[0];
-
-            document.getElementById('duel-loader').style.display = 'none';
-            drawDuel();
-        } catch (e) {
-            console.error(e);
-            alert("Error connecting to TMDB.");
-            goHome();
+            if (allResults.length >= TARGET) break;
+            if (batch.length < 20) break;
         }
+
+        // --- Фолбэк: если качественных мало, берем популярные ---
+        if (allResults.length < 2) {
+            const fbUrl = `${BASE_URL}/discover/movie}`
+                + `?api_key=${TMDB_KEY}`
+                + `&with_genres=${GENRES[genreKey]}`
+                + `&sort_by=popularity.desc`
+                + `&page=1`;
+            const fbRes  = await fetch(fbUrl);
+            if (fbRes.ok) {
+                const fbData = await fbRes.json();
+                const fbBatch = (fbData.results || [])
+                    .filter(m => !favorites.some(f => String(f.id) === String(m.id)))
+                    .map(m => ({
+                        id: String(m.id),
+                        t:  m.title,
+                        y:  m.release_date ? m.release_date.split('-')[0] : 'N/A',
+                        g:  genreKey,
+                        d:  m.overview || 'No description available.',
+                        p:  m.poster_path
+                            ? `https://image.tmdb.org/t/p/w500${m.poster_path}`
+                            : 'https://via.placeholder.com/500x750?text=No+Poster'
+                    }));
+                const ids = new Set(allResults.map(r => r.id));
+                allResults = allResults.concat(fbBatch.filter(m => !ids.has(m.id)));
+            }
+        }
+
+        pool   = allResults;
+        pool.sort(() => Math.random() - 0.5);
+        poolIdx = 0;
+
+        if (pool.length < 2) {
+            alert('Not enough movies in this category. Try another genre!');
+            goHome();
+            return;
+        }
+
+        duelWinner    = pool.splice(0, 1)[0];
+        duelChallenger = pool.splice(0, 1)[0];
+
+        document.getElementById('duel-loader').style.display = 'none';
+        drawDuel();
+    } catch (e) {
+        console.error(e);
+        alert('Error connecting to TMDB.');
+        goHome();
+    }
     }
 
     function drawDuel() {
