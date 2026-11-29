@@ -46,13 +46,9 @@
         .logo {
             font-size: 22px;
             font-weight: 800;
-            background: linear-gradient(90deg, var(--green), var(--white));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--green);
             cursor: pointer;
             padding: 5px;
-            border: none;
-            background: none;
         }
 
         .btn-cabinet-top {
@@ -300,15 +296,14 @@
     const TMDB_KEY = '07d18de416ced4550e848d8c3ebd444e';
     const BASE_URL = 'https://api.themoviedb.org/3';
 
+    // Removed: animation, family, musical, tvmovie
     const GENRES = {
-        action: 28, adventure: 16, animation: 17, comedy: 35,
-        crime: 80, documentary: 99, drama: 18, family: 33,
-        fantasy: 12, history: 36, horror: 27, musical: 34,
-        mystery: 53, romance: 10749, scifi: 878, tvmovie: 10748,
+        action: 28, adventure: 16, comedy: 35,
+        crime: 80, documentary: 99, drama: 18,
+        fantasy: 12, history: 36, horror: 27,
+        mystery: 53, romance: 10749, scifi: 878,
         thriller: 53, war: 10751, western: 37
     };
-
-    const SMALL_GENRES = ['animation', 'family', 'musical', 'tvmovie'];
 
     let pool = [];
     let poolIdx = 0;
@@ -339,27 +334,31 @@
         document.getElementById('duel-box').innerHTML = '';
 
         try {
-            const isSmall = SMALL_GENRES.includes(genreKey);
-            const minRating = isSmall ? 4 : 6;
-            const minVotes = isSmall ? 20 : 100;
+            const minRating = 6;
+            const minVotes = 100;
 
             const favorites = getFavs();
             let allResults = [];
             let currentPage = 1;
-            const maxPages = isSmall ? 6 : 4; // Запрашиваем больше страниц для маленьких жанров
+            const maxPages = 4; 
             const TARGET = 30;
 
-            // Основной цикл загрузки страниц
             while (allResults.length < TARGET && currentPage <= maxPages) {
-                const url = `${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&page=${currentPage}`;
-                
+                const url = `${BASE_URL}/discover/movie`
+                    + `?api_key=${TMDB_KEY}`
+                    + `&with_genres=${GENRES[genreKey]}`
+                    + `&sort_by=vote_average.desc`
+                    + `&vote_count.gte=${minVotes}`
+                    + `&vote_average.gte=${minRating}`
+                    + `&page=${currentPage}`;
+
                 const response = await fetch(url);
                 if (!response.ok) break;
                 const data = await response.json();
                 const batch = data.results || [];
 
                 const pageResults = batch
-                    .filter(m => (m.vote_average >= minRating) && (m.vote_count >= minVotes) && !favorites.some(f => String(f.id) === String(m.id)))
+                    .filter(m => !favorites.some(f => String(f.id) === String(m.id)))
                     .map(m => ({
                         id: String(m.id),
                         t: m.title,
@@ -372,13 +371,15 @@
                 allResults = allResults.concat(pageResults);
                 currentPage++;
 
-                // Если на странице не осталось ни одного подходящего фильма, прекращаем цикл
                 if (pageResults.length === 0 && currentPage > 1) break;
             }
 
-            // Фолбэк: если все еще мало, берем самые популярные из этого жанра вообще без фильтров качества
             if (allResults.length < 2) {
-                const fbUrl = `${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=popularity.desc&page=1`;
+                const fbUrl = `${BASE_URL}/discover/movie`
+                    + `?api_key=${TMDB_KEY}`
+                    + `&with_genres=${GENRES[genreKey]}`
+                    + `&sort_by=popularity.desc`
+                    + `&page=1`;
                 const fbRes = await fetch(fbUrl);
                 if (fbRes.ok) {
                     const fbData = await fbRes.json();
