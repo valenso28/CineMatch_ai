@@ -34,8 +34,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 15px 20px;
-            background: rgba(20, 20, 20, 0.9);
+            padding: 12px 20px;
+            background: rgba(20, 20, 20, 0.95);
             border-bottom: 1px solid #333;
             position: fixed;
             top: 0;
@@ -49,6 +49,7 @@
             background: linear-gradient(90deg, var(--green), var(--white));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            cursor: pointer;
         }
 
         .btn-cabinet-top {
@@ -58,13 +59,14 @@
             padding: 8px 12px;
             border-radius: 10px;
             cursor: pointer;
+            font-size: 14px;
         }
 
         .screen {
             display: none;
             width: 100%;
             height: 100vh;
-            padding-top: 70px; /* Отступ под шапку */
+            padding-top: 70px;
             flex-direction: column;
             align-items: center;
             overflow-y: auto;
@@ -84,7 +86,7 @@
 
         .menu-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr); /* Строго 2 в ряд */
+            grid-template-columns: repeat(2, 1fr);
             gap: 12px;
             width: 90%;
             max-width: 400px;
@@ -142,7 +144,6 @@
             margin-bottom: 10px;
         }
 
-        /* Анимация полета в противоположную сторону */
         .fly-left { transform: translateX(-150%) rotate(-20deg); opacity: 0; }
         .fly-right { transform: translateX(150%) rotate(20deg); opacity: 0; }
 
@@ -219,6 +220,7 @@
             box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
         }
         .overlay-card h2 { margin: 10px 0 5px; }
+        .overlay-card p { font-size: 13px; margin: 5px 0; }
 
         .overlay-btns { display: flex; gap: 15px; }
         .overlay-btn {
@@ -227,6 +229,7 @@
             border: none;
             font-weight: bold;
             font-size: 16px;
+            cursor: pointer;
         }
         .btn-save { background: var(--green); color: white; }
         .btn-skip { background: #444; color: white; }
@@ -241,10 +244,10 @@
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
-<body>
+<body class="tg-app">
 
     <header>
-        <div class="logo">CineMatch AI</div>
+        <div class="logo" onclick="goHome()">CineMatch AI</div>
         <button class="btn-cabinet-top" onclick="goCabinet()">&#128100; Cabinet</button>
     </header>
 
@@ -269,8 +272,8 @@
         <div class="overlay-card">
             <img id="ov-img" src="" alt="Poster">
             <h2 id="ov-title"></h2>
-            <p id="ov-year" style="color: #aaa;"></p>
-            <p id="ov-desc" style="font-size: 13px; margin-top: 10px; padding: 0 10px;"></p>
+            <p id="ov-year"></p>
+            <p id="ov-desc"></p>
         </div>
         <div class="overlay-btns">
             <button class="overlay-btn btn-save" onclick="saveWin()">&#10084;&#65039; Save</button>
@@ -321,27 +324,31 @@
         document.getElementById('duel-box').innerHTML = '';
 
         try {
-            const response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=popularity.desc&page=1`);
+            // Quality filter: vote_count >= 100, vote_average >= 6
+            // Animation adjusted to be slightly more lenient to ensure list isn't empty
+            let minRating = (genreKey === 'animation') ? 5 : 6;
+            let minVotes = (genreKey === 'animation') ? 50 : 100;
+
+            const response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&vote_count.gte=${minVotes}&vote_average.gte=${minRating}&page=1`);
             const data = await response.json();
             
             const favorites = getFavs();
-            // FILTER: Exclude favorites
             pool = data.results
-                .filter(m => !favorites.some(f => f.id === m.id))
+                .filter(m => !favorites.some(f => String(f.id) === String(m.id)))
                 .map(m => ({
-                    id: m.id,
+                    id: String(m.id),
                     t: m.title,
                     y: m.release_date ? m.release_date.split('-')[0] : 'N/A',
                     g: genreKey,
                     d: m.overview,
-                    p: `https://image.tmdb.org/t/p/w500${m.poster_path}`
+                    p: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Poster'
                 }));
 
             pool.sort(() => Math.random() - 0.5);
             poolIdx = 0;
 
             if (pool.length < 2) {
-                alert("Not enough non-favorite movies in this category.");
+                alert("Not enough high-quality movies in this category. Try another!");
                 goHome();
                 return;
             }
@@ -368,10 +375,10 @@
             box.appendChild(c1);
             box.appendChild(c2);
 
-            // LOGIC FIX: Correct direction of flight
-            // If left is clicked, right card flies right.
-            c1.onclick = () => pick(c1, c2, 'right'); 
-            // If right is clicked, left card flies left.
+            // ANIMATION FIX: 
+            // If we click Left card (c1), Right card (c2) flies Right.
+            c1.onclick = () => pick(c1, c2, 'right');
+            // If we click Right card (c2), Left card (c1) flies Left.
             c2.onclick = () => pick(c2, c1, 'left');
         } else if (duelWinner) {
             box.innerHTML = `<div class="duel-card"><div class="duel-genre">WINNER</div><div class="duel-title">${duelWinner.t}</div><div class="duel-desc">${duelWinner.d}</div></div>`;
@@ -424,7 +431,7 @@
     function saveWin() {
         document.getElementById('overlay').classList.remove('show');
         let favs = getFavs();
-        if (!favs.find(f => f.id === savedWinner.id)) {
+        if (!favs.find(f => String(f.id) === String(savedWinner.id))) {
             favs.push({ ...savedWinner, w: false });
             setFavs(favs);
         }
@@ -474,7 +481,7 @@
 
     function toggleW(id) {
         let favs = getFavs();
-        const m = favs.find(f => f.id == id);
+        const m = favs.find(f => String(f.id) === String(id));
         if (m) {
             m.w = !m.w;
             setFavs(favs);
@@ -483,7 +490,7 @@
     }
 
     function delFav(id) {
-        let favs = getFavs().filter(f => f.id != id);
+        let favs = getFavs().filter(f => String(f.id) !== String(id));
         setFavs(favs);
         drawCab();
     }
