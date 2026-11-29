@@ -337,16 +337,17 @@
         document.getElementById('duel-box').innerHTML = '';
 
         try {
+            // Logic: Fetch movies without TMDB's URL filters. We'll filter them in JS.
             let minRating = (genreKey === 'animation') ? 5 : 6;
             let minVotes = SMALL_GENRES.includes(genreKey) ? 30 : 100;
 
-            // Fetch first page
-            let response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&vote_count.gte=${minVotes}&vote_average.gte=${minRating}&page=1`);
+            // Fetch page 1
+            let response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&page=1`);
             let data = await response.json();
             
             const favorites = getFavs();
             let results = data.results
-                .filter(m => !favorites.some(f => String(f.id) === String(m.id)))
+                .filter(m => (m.vote_average >= minRating) && (m.vote_count >= minVotes) && !favorites.some(f => String(f.id) === String(m.id)))
                 .map(m => ({
                     id: String(m.id),
                     t: m.title,
@@ -356,14 +357,14 @@
                     p: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Poster'
                 }));
 
-            console.log(`Page 1: ${results.length} movies found`);
+            console.log(`Page 1 filtered results: ${results.length}`);
 
-            // If page 1 is too small, fetch page 2
+            // If results are too few, fetch page 2
             if (results.length < 2) {
-                response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&vote_count.gte=${minVotes}&vote_average.gte=${minRating}&page=2`);
+                response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&page=2`);
                 data = await response.json();
                 results = data.results
-                    .filter(m => !favorites.some(f => String(f.id) === String(m.id)))
+                    .filter(m => (m.vote_average >= minRating) && (m.vote_count >= minVotes) && !favorites.some(f => String(f.id) === String(m.id)))
                     .map(m => ({
                         id: String(m.id),
                         t: m.title,
@@ -372,7 +373,7 @@
                         d: m.overview,
                         p: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Poster'
                     }));
-                console.log(`Page 2: ${results.length} movies found`);
+                console.log(`Page 2 filtered results: ${results.length}`);
             }
 
             pool = results;
@@ -380,7 +381,7 @@
             poolIdx = 0;
 
             if (pool.length < 2) {
-                alert("Not enough movies in this category.");
+                alert("Not enough high-quality movies in this category.");
                 goHome();
                 return;
             }
