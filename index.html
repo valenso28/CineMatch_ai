@@ -306,7 +306,6 @@
         thriller: 53, war: 10751, western: 37
     };
 
-    // Genres that require lower vote counts to ensure a full list
     const SMALL_GENRES = ['animation', 'family', 'musical', 'tvmovie'];
 
     let pool = [];
@@ -315,7 +314,6 @@
     let duelChallenger = null;
     let savedWinner = null;
 
-    // Navigation
     function hideAll() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); }
     function goHome() { hideAll(); document.getElementById('screen-home').classList.add('active'); }
     function goCabinet() { hideAll(); drawCab(); document.getElementById('screen-cab').classList.add('active'); }
@@ -323,7 +321,6 @@
     const tg = window.Telegram.WebApp;
     if (tg) tg.expand();
 
-    // Generate menu
     const genreMenu = document.getElementById('genre-menu');
     Object.keys(GENRES).forEach(key => {
         const btn = document.createElement('button');
@@ -340,15 +337,15 @@
         document.getElementById('duel-box').innerHTML = '';
 
         try {
-            // Adjusted filters: lower vote count for "small" genres to ensure they are never empty
             let minRating = (genreKey === 'animation') ? 5 : 6;
-            let minVotes = SMALL_GENRES.includes(genreKey) ? 50 : 100;
+            let minVotes = SMALL_GENRES.includes(genreKey) ? 30 : 100;
 
-            const response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&vote_count.gte=${minVotes}&vote_average.gte=${minRating}&page=1`);
-            const data = await response.json();
+            // Fetch first page
+            let response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&vote_count.gte=${minVotes}&vote_average.gte=${minRating}&page=1`);
+            let data = await response.json();
             
             const favorites = getFavs();
-            pool = data.results
+            let results = data.results
                 .filter(m => !favorites.some(f => String(f.id) === String(m.id)))
                 .map(m => ({
                     id: String(m.id),
@@ -359,11 +356,31 @@
                     p: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Poster'
                 }));
 
+            console.log(`Page 1: ${results.length} movies found`);
+
+            // If page 1 is too small, fetch page 2
+            if (results.length < 2) {
+                response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&vote_count.gte=${minVotes}&vote_average.gte=${minRating}&page=2`);
+                data = await response.json();
+                results = data.results
+                    .filter(m => !favorites.some(f => String(f.id) === String(m.id)))
+                    .map(m => ({
+                        id: String(m.id),
+                        t: m.title,
+                        y: m.release_date ? m.release_date.split('-')[0] : 'N/A',
+                        g: genreKey,
+                        d: m.overview,
+                        p: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : 'https://via.placeholder.com/500x750?text=No+Poster'
+                    }));
+                console.log(`Page 2: ${results.length} movies found`);
+            }
+
+            pool = results;
             pool.sort(() => Math.random() - 0.5);
             poolIdx = 0;
 
             if (pool.length < 2) {
-                alert("Not enough high-quality movies in this category.");
+                alert("Not enough movies in this category.");
                 goHome();
                 return;
             }
@@ -390,10 +407,7 @@
             box.appendChild(c1);
             box.appendChild(c2);
 
-            // CORRECTED ANIMATION DIRECTIONS:
-            // Left card (c1) clicked -> Right card (c2) flies Right
             c1.onclick = () => pick(duelWinner, c2, 'right');
-            // Right card (c2) clicked -> Left card (c1) flies Left
             c2.onclick = () => pick(duelChallenger, c1, 'left');
         } else if (duelWinner) {
             box.innerHTML = `<div class="duel-card"><div class="duel-genre">WINNER</div><div class="duel-title">${duelWinner.t}</div><div class="duel-desc">${duelWinner.d}</div></div>`;
