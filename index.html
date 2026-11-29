@@ -46,40 +46,46 @@
 
         /* HOME */
         .home-title {
-            font-size: 30px;
+            font-size: 32px;
             margin: 30px 0;
             background: linear-gradient(90deg, var(--green), var(--white));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            text-align: center;
         }
 
         .menu-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
             width: 100%;
-            max-width: 380px;
+            max-width: 500px;
+            padding: 10px;
         }
 
         .menu-btn {
-            padding: 25px 10px;
+            padding: 15px 5px;
             background: var(--card-bg);
             border: 1px solid #333;
             border-radius: 12px;
             color: var(--white);
-            font-size: 15px;
+            font-size: 12px;
             font-weight: 600;
+            text-align: center;
             cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.95);
+            background: #333;
         }
 
         .menu-btn.primary {
             grid-column: span 2;
             background: linear-gradient(135deg, #1a3a1a, var(--green));
             border: none;
-        }
-
-        .menu-btn:active {
-            transform: scale(0.96);
+            font-size: 16px;
         }
 
         /* DUEL */
@@ -87,40 +93,45 @@
             display: flex;
             gap: 15px;
             width: 95%;
-            max-width: 580px;
+            max-width: 600px;
             justify-content: center;
             align-items: center;
-            min-height: 420px;
+            min-height: 500px;
+            margin-top: 20px;
         }
 
         .duel-card {
             flex: 1;
-            min-height: 400px;
+            min-height: 450px;
             background: var(--card-bg);
             border-radius: 20px;
-            padding: 20px;
+            padding: 15px;
             border: 2px solid #333;
             display: flex;
             flex-direction: column;
-            justify-content: center;
             align-items: center;
+            justify-content: space-between;
             text-align: center;
             cursor: pointer;
-            transition: transform 0.35s ease, opacity 0.35s ease;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+            overflow: hidden;
         }
 
-        .duel-card:active {
-            transform: scale(0.95);
-            border-color: var(--green);
+        .duel-card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 10px;
         }
 
         .duel-card.fly-left {
-            transform: translateX(-120%) rotate(-15deg);
+            transform: translateX(-150%) rotate(-20deg);
             opacity: 0;
         }
 
         .duel-card.fly-right {
-            transform: translateX(120%) rotate(15deg);
+            transform: translateX(150%) rotate(20deg);
             opacity: 0;
         }
 
@@ -129,25 +140,18 @@
             text-transform: uppercase;
             letter-spacing: 1px;
             color: var(--green);
-            margin-bottom: 8px;
+            margin-bottom: 5px;
         }
 
         .duel-title {
-            font-size: 20px;
-            margin-bottom: 8px;
+            font-size: 18px;
             font-weight: 700;
+            margin-bottom: 5px;
         }
 
         .duel-year {
             font-size: 13px;
             color: var(--dim);
-            margin-bottom: 12px;
-        }
-
-        .duel-desc {
-            font-size: 13px;
-            line-height: 1.5;
-            color: #ccc;
         }
 
         /* CABINET */
@@ -169,10 +173,6 @@
             outline: none;
         }
 
-        #cabinet-search::placeholder {
-            color: #666;
-        }
-
         .cabinet-list {
             width: 100%;
             max-width: 400px;
@@ -187,33 +187,16 @@
             margin-bottom: 12px;
         }
 
-        .cabinet-card-top {
-            margin-bottom: 8px;
-        }
-
         .cabinet-card-title {
             font-size: 16px;
             font-weight: 700;
             color: var(--green);
         }
 
-        .cabinet-card-year {
-            font-size: 13px;
-            color: var(--dim);
-            margin-left: 6px;
-        }
-
-        .cabinet-card-genre {
-            font-size: 12px;
-            color: var(--dim);
-            margin-top: 2px;
-        }
-
         .cabinet-card-desc {
             font-size: 12px;
             color: #bbb;
-            line-height: 1.4;
-            margin-top: 6px;
+            margin: 8px 0;
         }
 
         .cabinet-card-buttons {
@@ -233,27 +216,10 @@
             color: var(--white);
         }
 
-        .btn-watch {
-            background: var(--green);
-        }
-
-        .btn-watched {
-            background: #555;
-        }
-
-        .btn-delete {
-            background: var(--red);
-        }
-
-        .btn-kino {
-            background: transparent;
-            border: 2px solid var(--white);
-            color: var(--white);
-        }
-
-        .btn-kino:active {
-            background: rgba(255,255,255,0.15);
-        }
+        .btn-watch { background: var(--green); }
+        .btn-watched { background: #555; }
+        .btn-delete { background: var(--red); }
+        .btn-kino { background: transparent; border: 2px solid var(--white); }
 
         .cab-back {
             margin-top: 20px;
@@ -262,8 +228,6 @@
             border: 1px solid #333;
             border-radius: 12px;
             color: var(--white);
-            font-size: 14px;
-            font-weight: 600;
             cursor: pointer;
         }
 
@@ -272,44 +236,45 @@
             position: fixed;
             top: 0; left: 0;
             width: 100%; height: 100%;
-            background: rgba(0,0,0,0.97);
+            background: rgba(0,0,0,0.95);
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             z-index: 9999;
+            padding: 20px;
+            text-align: center;
         }
 
-        .overlay.show {
-            display: flex;
-        }
+        .overlay.show { display: flex; }
 
-        .overlay h1 {
-            font-size: 36px;
-            color: var(--green);
-            margin-bottom: 10px;
-        }
-
-        .overlay p {
-            font-size: 18px;
-            color: var(--white);
-            margin-bottom: 25px;
-        }
+        .overlay h1 { font-size: 36px; color: var(--green); margin-bottom: 15px; }
+        .overlay p { font-size: 18px; margin-bottom: 30px; }
 
         .overlay-btn {
-            padding: 14px 30px;
+            padding: 15px 35px;
             border-radius: 14px;
             border: none;
             background: var(--white);
             color: #000;
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 700;
-            cursor: pointer;
-            margin: 8px;
+            margin: 10px;
         }
 
-        .overlay-btn:active {
-            transform: scale(0.95);
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--green);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
     </style>
 </head>
@@ -317,22 +282,20 @@
 
     <div id="screen-home" class="screen active">
         <h1 class="home-title">CineMatch AI</h1>
-        <div class="menu-grid">
-            <button class="menu-btn primary" onclick="startDuel('top100')">&#127942; Top 100 of 20th Century</button>
-            <button class="menu-btn" onclick="startDuel('drama')">&#127914; Drama</button>
-            <button class="menu-btn" onclick="startDuel('scifi')">&#128640; Sci-Fi</button>
-            <button class="menu-btn" onclick="startDuel('thriller')">&#128561; Thriller</button>
-            <button class="menu-btn" onclick="goCabinet()">&#128100; My Cabinet</button>
+        <div class="menu-grid" id="genre-menu">
+            <!-- Buttons will be generated here -->
         </div>
+        <button class="menu-btn primary" style="margin-top: 20px; width: 100%; max-width: 380px;" onclick="goCabinet()">&#128100; My Cabinet</button>
     </div>
 
     <div id="screen-duel" class="screen">
+        <div id="duel-loader" class="loader" style="display:none;"></div>
         <div class="duel-container" id="duel-box"></div>
     </div>
 
     <div id="screen-cab" class="screen">
         <h2 class="cab-title">My Favorites</h2>
-        <input type="text" id="cab-search" placeholder="Search..." oninput="drawCab()">
+        <input type="text" id="cab-search" placeholder="Search movies..." oninput="drawCab()">
         <div class="cabinet-list" id="cab-list"></div>
         <button class="cab-back" onclick="goHome()">Back Home</button>
     </div>
@@ -347,48 +310,23 @@
     </div>
 
     <script>
-    // ============ DATABASE ============
-    const DB = {
-        top100: [
-            {t:"The Godfather",y:1972,g:"Crime",d:"The aging patriarch of an organized crime dynasty gradually transfers control of his vast and illicit empire to his reluctant son, Michael Corleone."},
-            {t:"Schindler's List",y:1993,g:"Drama",d:"The true story of Oskar Schindler, a German industrialist who risked his life to save more than a thousand Jewish workers during the Holocaust."},
-            {t:"Pulp Fiction",y:1993,g:"Crime",d:"The lives of two hitmen, a boxer, and a pair of criminals collide in a series of interconnecting stories filled with dark humor and unexpected twists."},
-            {t:"Parasite",y:2019,g:"Drama",d:"A destitute family cunningly infiltrates the household of a wealthy family, but their scheme spirals into an unpredictable and violent confrontation of class."},
-            {t:"Interstellar",y:2014,g:"Sci-Fi",d:"A team of astronauts travels through a wormhole near Saturn in a desperate attempt to save humanity from a dying Earth."},
-            {t:"The Dark Knight",y:2008,g:"Action",d:"Batman faces his greatest enemy yet, the Joker, a psychological villain who seeks to plunge Gotham City into chaos and anarchy."},
-            {t:"Spirited Away",y:2001,g:"Animation",d:"A ten-year-old girl wanders into a world of spirits where her parents have been transformed into pigs, and she must work to free them."},
-            {t:"Gladiator",y:2000,g:"Drama",d:"A betrayed Roman general rises from slavery to become a gladiator and seeks revenge against the corrupt emperor who murdered his family."},
-            {t:"Goodfellas",y:1990,g:"Crime",d:"The epic story of Henry Hill, who rises through the ranks of the Lucchese crime family only to see his world collapse around him."},
-            {t:"Everything Everywhere",y:2022,g:"Adventure",d:"A laundromat owner is swept into a multiversal adventure where she must connect with her alternate selves across infinite realities to save everything."}
-        ],
-        drama: [
-            {t:"Manchester by the Sea",y:2016,g:"Drama",d:"A lonely man is forced to take responsibility for his teenage nephew after his brother's death, confronting a past he has never been able to forgive."},
-            {t:"The Whale",y:2022,g:"Drama",d:"A reclusive, gravely ill man attempts to reconnect with his estranged daughter as he prepares for a final act of redemption."},
-            {t:"Moonlight",y:2016,g:"Drama",d:"The story of a black boy growing up in Miami, exploring identity, masculinity, and the quiet strength that shapes a life."},
-            {t:"Roma",y:2018,g:"Drama",d:"A sweeping, intimate portrait of a domestic worker in a middle-class household in Mexico City during the 1970s, capturing love and loss."},
-            {t:"La La Land",y:2016,g:"Drama",d:"A jazz pianist and an aspiring actress fall in love while chasing their respective dreams in the competitive and glittering city of Los Angeles."}
-        ],
-        scifi: [
-            {t:"Blade Runner 2049",y:2017,g:"Sci-Fi",d:"A young blade runner unearths a long-buried secret that has the potential to plunge what remains of society into total chaos and war."},
-            {t:"Arrival",y:2016,g:"Sci-Fi",d:"A linguist is recruited to communicate with alien visitors whose arrival threatens the future of humanity and redefines our understanding of time."},
-            {t:"Dune",y:2021,g:"Sci-Fi",d:"A noble family finds themselves at the center of a brutal galactic war for control of the most precious substance in the universe."},
-            {t:"The Matrix",y:1999,g:"Sci-Fi",d:"A computer hacker discovers that reality is actually a simulation created by machines, and joins a rebellion to free humanity from its digital prison."},
-            {t:"Gravity",y:2013,g:"Sci-Fi",d:"An astronaut is stranded in space after a catastrophic collision, struggling against the void and her own limitations to survive and return home."}
-        ],
-        thriller: [
-            {t:"Se7en",y:1995,g:"Thriller",d:"Two detectives pursue a serial killer who uses the seven deadly sins as his inspiration for each meticulously planned and gruesome murder."},
-            {t:"The Prestige",y:2006,g:"Thriller",d:"Two rival stage magicians engage in a dangerous game of obsession, deception, and betrayal that drives both men to the brink of insanity."},
-            {t:"Shutter Island",y:2010,g:"Thriller",d:"A U.S. Marshal investigates the disappearance of a murderess from a remote mental institution, only to find his own sanity unraveling."},
-            {t:"Memento",y:2000,g:"Thriller",d:"A man with short-term memory loss attempts to find his wife's killer, piecing together clues in a non-linear narrative that mirrors his broken mind."},
-            {t:"Sicario",y:2015,g:"Thriller",d:"An FBI agent joins a joint task force to dismantle the drug cartels along the Mexican-American border, but discovers the line between justice and terror is blurred."}
-        ]
+    // ============ CONFIG ============
+    const TMDB_KEY = '07d18de416ced4550e848d8c3ebd444e';
+    const BASE_URL = 'https://api.themoviedb.org/3';
+
+    const GENRES = {
+        action: 28, adventure: 16, animation: 17, comedy: 35,
+        crime: 80, documentary: 99, drama: 18, family: 33,
+        fantasy: 12, history: 36, horror: 27, musical: 34,
+        mystery: 53, romance: 10749, scifi: 878, tvmovie: 10748,
+        thriller: 53, war: 10751, western: 37
     };
 
     // ============ STATE ============
-    let duelWinner = null;
-    let duelChallenger = null;
     let pool = [];
     let poolIdx = 0;
+    let duelWinner = null;
+    let duelChallenger = null;
     let savedWinner = null;
 
     // ============ NAVIGATION ============
@@ -407,16 +345,61 @@
         document.getElementById('screen-cab').classList.add('active');
     }
 
-    // ============ DUEL ============
-    function startDuel(cat) {
+    // ============ INIT ============
+    const tg = window.Telegram.WebApp;
+    if (tg) tg.expand();
+
+    // Generate menu buttons
+    const genreMenu = document.getElementById('genre-menu');
+    Object.keys(GENRES).forEach(key => {
+        const btn = document.createElement('button');
+        btn.className = 'menu-btn';
+        btn.innerText = key.charAt(0).toUpperCase() + key.slice(1);
+        btn.onclick = () => startDuel(key);
+        genreMenu.appendChild(btn);
+    });
+
+    // ============ DUEL LOGIC ============
+    async function startDuel(genreKey) {
         hideAll();
-        pool = [...DB[cat]];
-        poolIdx = 0;
-        duelWinner = pool[0];
-        duelChallenger = pool[1];
-        pool.splice(0, 2);
-        drawDuel();
         document.getElementById('screen-duel').classList.add('active');
+        document.getElementById('duel-loader').style.display = 'block';
+        document.getElementById('duel-box').innerHTML = '';
+
+        try {
+            // Fetch 100 movies to get ~50 pairs
+            const response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=popularity.desc&page=1`);
+            const data = await response.json();
+            
+            pool = data.results.map(m => ({
+                id: m.id,
+                t: m.title,
+                y: m.release_date ? m.release_date.split('-')[0] : 'N/A',
+                g: genreKey,
+                d: m.overview,
+                p: `https://image.tmdb.org/t/p/w500${m.poster_path}`
+            }));
+
+            // Shuffle pool
+            pool.sort(() => Math.random() - 0.5);
+            poolIdx = 0;
+
+            if (pool.length < 2) {
+                alert("Not enough movies in this category. Try another!");
+                goHome();
+                return;
+            }
+
+            duelWinner = pool.splice(0, 1)[0];
+            duelChallenger = pool.splice(0, 1)[0];
+
+            document.getElementById('duel-loader').style.display = 'none';
+            drawDuel();
+        } catch (e) {
+            console.error(e);
+            alert("Error loading data from TMDB.");
+            goHome();
+        }
     }
 
     function drawDuel() {
@@ -432,6 +415,7 @@
             c1.onclick = () => pick(c1, c2, 'left');
             c2.onclick = () => pick(c2, c1, 'right');
         } else if (duelWinner) {
+            // No more challengers left in the pool
             box.innerHTML = `<div class="duel-card" style="cursor:default;">
                 <div class="duel-genre">WINNER</div>
                 <div class="duel-title">${duelWinner.t}</div>
@@ -446,19 +430,22 @@
         d.className = 'duel-card';
         d.innerHTML = `
             <div class="duel-genre">${m.g}</div>
+            <img src="${m.p}" alt="poster" onerror="this.src='https://via.placeholder.com/300x450?text=No+Poster'">
             <div class="duel-title">${m.t}</div>
             <div class="duel-year">(${m.y})</div>
-            <div class="duel-desc">${m.d}</div>
+            <div class="duel-desc" style="font-size:12px; padding:0 10px;">${m.d.substring(0, 100)}...</div>
         `;
         return d;
     }
 
     function pick(keep, discard, dir) {
         discard.classList.add(dir === 'left' ? 'fly-left' : 'fly-right');
+        
         setTimeout(() => {
             if (poolIdx < pool.length) {
                 const next = pool[poolIdx];
                 poolIdx++;
+                
                 if (dir === 'left') {
                     duelChallenger = next;
                 } else {
@@ -466,9 +453,11 @@
                 }
                 drawDuel();
             } else {
-                showOverlay(keep === duelWinner ? duelWinner : duelChallenger);
+                // The 'keep' card is the one the user clicked.
+                // We show the movie they actually chose to keep.
+                showOverlay(keep);
             }
-        }, 350);
+        }, 400);
     }
 
     function showOverlay(movie) {
@@ -480,8 +469,9 @@
     function saveWin() {
         document.getElementById('overlay').classList.remove('show');
         let favs = getFavs();
-        if (!favs.find(f => f.t === savedWinner.t)) {
-            favs.push({...savedWinner, w:false});
+        // Use ID for uniqueness
+        if (!favs.find(f => f.id === savedWinner.id)) {
+            favs.push({ ...savedWinner, w: false });
             setFavs(favs);
         }
         goCabinet();
@@ -526,8 +516,8 @@
                     <div class="cabinet-card-desc">${f.d}</div>
                 </div>
                 <div class="cabinet-card-buttons">
-                    <button class="btn ${f.w ? 'btn-watched' : 'btn-watch'}" onclick="toggleW('${f.t}')">${f.w ? 'Watched' : 'Watch'}</button>
-                    <button class="btn btn-delete" onclick="delFav('${f.t}')">Delete</button>
+                    <button class="btn ${f.w ? 'btn-watched' : 'btn-watch'}" onclick="toggleW('${f.id}')">${f.w ? 'Watched' : 'Watch'}</button>
+                    <button class="btn btn-delete" onclick="delFav('${f.id}')">Delete</button>
                     <button class="btn btn-kino" onclick="window.open('https://www.kinopoisk.ru/search?query=${encodeURIComponent(f.t)}','_blank')">KinoPoisk</button>
                 </div>
             `;
@@ -535,9 +525,9 @@
         });
     }
 
-    function toggleW(title) {
+    function toggleW(id) {
         let favs = getFavs();
-        const m = favs.find(f => f.t === title);
+        const m = favs.find(f => f.id == id);
         if (m) {
             m.w = !m.w;
             setFavs(favs);
@@ -545,15 +535,12 @@
         }
     }
 
-    function delFav(title) {
-        let favs = getFavs().filter(f => f.t !== title);
+    function delFav(id) {
+        let favs = getFavs().filter(f => f.id != id);
         setFavs(favs);
         drawCab();
     }
 
-    // ============ INIT ============
-    const tg = window.Telegram.WebApp;
-    if (tg) tg.expand();
     goHome();
     </script>
 </body>
