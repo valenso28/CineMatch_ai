@@ -29,13 +29,44 @@
             overflow: hidden;
         }
 
+        /* HEADER */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(20, 20, 20, 0.9);
+            border-bottom: 1px solid #333;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--green), var(--white));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-cabinet-top {
+            background: var(--card-bg);
+            border: 1px solid #444;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
         .screen {
             display: none;
             width: 100%;
-            height: 100%;
+            height: 100vh;
+            padding-top: 70px; /* Отступ под шапку */
             flex-direction: column;
             align-items: center;
-            padding: 20px;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
         }
@@ -46,192 +77,122 @@
 
         /* HOME */
         .home-title {
-            font-size: 32px;
-            margin: 30px 0;
-            background: linear-gradient(90deg, var(--green), var(--white));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 24px;
+            margin: 20px 0;
             text-align: center;
         }
 
         .menu-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-            gap: 10px;
-            width: 100%;
-            max-width: 500px;
+            grid-template-columns: repeat(2, 1fr); /* Строго 2 в ряд */
+            gap: 12px;
+            width: 90%;
+            max-width: 400px;
             padding: 10px;
         }
 
         .menu-btn {
-            padding: 15px 5px;
+            padding: 20px 10px;
             background: var(--card-bg);
             border: 1px solid #333;
-            border-radius: 12px;
+            border-radius: 14px;
             color: var(--white);
-            font-size: 12px;
+            font-size: 14px;
             font-weight: 600;
             text-align: center;
             cursor: pointer;
-            transition: all 0.2s;
         }
 
-        .menu-btn:active {
-            transform: scale(0.95);
-            background: #333;
-        }
-
-        .menu-btn.primary {
-            grid-column: span 2;
-            background: linear-gradient(135deg, #1a3a1a, var(--green));
-            border: none;
-            font-size: 16px;
-        }
+        .menu-btn:active { transform: scale(0.96); }
 
         /* DUEL */
         .duel-container {
             display: flex;
-            gap: 15px;
+            gap: 10px;
             width: 95%;
             max-width: 600px;
             justify-content: center;
             align-items: center;
-            min-height: 500px;
             margin-top: 20px;
+            min-height: 60vh;
         }
 
         .duel-card {
             flex: 1;
-            min-height: 450px;
             background: var(--card-bg);
             border-radius: 20px;
-            padding: 15px;
+            padding: 12px;
             border: 2px solid #333;
             display: flex;
             flex-direction: column;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             text-align: center;
             cursor: pointer;
             transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
             overflow: hidden;
+            position: relative;
         }
 
         .duel-card img {
             width: 100%;
-            height: 300px;
+            height: 280px;
             object-fit: cover;
             border-radius: 12px;
             margin-bottom: 10px;
         }
 
-        .duel-card.fly-left {
-            transform: translateX(-150%) rotate(-20deg);
-            opacity: 0;
-        }
+        /* Анимация полета в противоположную сторону */
+        .fly-left { transform: translateX(-150%) rotate(-20deg); opacity: 0; }
+        .fly-right { transform: translateX(150%) rotate(20deg); opacity: 0; }
 
-        .duel-card.fly-right {
-            transform: translateX(150%) rotate(20deg);
-            opacity: 0;
-        }
+        .duel-genre { font-size: 10px; color: var(--green); text-transform: uppercase; }
+        .duel-title { font-size: 16px; font-weight: 700; margin: 5px 0; }
+        .duel-desc { font-size: 11px; color: #bbb; padding: 0 5px; }
 
-        .duel-genre {
+        .btn-tmdb {
+            margin-top: 10px;
+            padding: 6px 12px;
             font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--green);
-            margin-bottom: 5px;
-        }
-
-        .duel-title {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .duel-year {
-            font-size: 13px;
-            color: var(--dim);
+            background: var(--white);
+            color: black;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
         }
 
         /* CABINET */
-        .cab-title {
-            font-size: 24px;
-            color: var(--green);
-            margin: 20px 0;
-        }
-
+        .cab-title { font-size: 24px; color: var(--green); margin: 20px 0; }
         #cabinet-search {
-            width: 90%;
-            padding: 12px 16px;
+            width: 80%;
+            padding: 12px;
             border-radius: 10px;
             border: 2px solid #444;
             background: #222;
-            color: var(--white);
-            font-size: 14px;
+            color: white;
             margin-bottom: 15px;
-            outline: none;
         }
 
-        .cabinet-list {
-            width: 100%;
-            max-width: 400px;
-        }
-
+        .cabinet-list { width: 100%; max-width: 400px; padding: 0 20px; }
         .cabinet-card {
-            width: 100%;
             background: var(--card-bg);
             border: 1px solid #333;
             border-radius: 14px;
-            padding: 16px;
+            padding: 15px;
             margin-bottom: 12px;
         }
 
-        .cabinet-card-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--green);
-        }
+        .cabinet-card-title { color: var(--green); font-weight: 700; }
+        .cabinet-card-desc { font-size: 12px; color: #bbb; margin: 8px 0; }
+        .cabinet-card-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
 
-        .cabinet-card-desc {
-            font-size: 12px;
-            color: #bbb;
-            margin: 8px 0;
-        }
-
-        .cabinet-card-buttons {
-            display: flex;
-            gap: 8px;
-            margin-top: 12px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 8px 14px;
-            border-radius: 8px;
-            border: none;
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-            color: var(--white);
-        }
-
+        .btn { padding: 8px 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
         .btn-watch { background: var(--green); }
         .btn-watched { background: #555; }
         .btn-delete { background: var(--red); }
-        .btn-kino { background: transparent; border: 2px solid var(--white); }
+        .btn-tmdb-cab { background: transparent; border: 1px solid white; color: white; }
 
-        .cab-back {
-            margin-top: 20px;
-            padding: 14px 35px;
-            background: var(--card-bg);
-            border: 1px solid #333;
-            border-radius: 12px;
-            color: var(--white);
-            cursor: pointer;
-        }
-
-        /* OVERLAY */
+        /* OVERLAY (Option B) */
         .overlay {
             position: fixed;
             top: 0; left: 0;
@@ -243,49 +204,53 @@
             justify-content: center;
             z-index: 9999;
             padding: 20px;
-            text-align: center;
         }
-
         .overlay.show { display: flex; }
 
-        .overlay h1 { font-size: 36px; color: var(--green); margin-bottom: 15px; }
-        .overlay p { font-size: 18px; margin-bottom: 30px; }
-
-        .overlay-btn {
-            padding: 15px 35px;
-            border-radius: 14px;
-            border: none;
-            background: var(--white);
-            color: #000;
-            font-size: 16px;
-            font-weight: 700;
-            margin: 10px;
+        .overlay-card {
+            width: 100%;
+            max-width: 300px;
+            text-align: center;
+            margin-bottom: 30px;
         }
+        .overlay-card img {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+        }
+        .overlay-card h2 { margin: 10px 0 5px; }
+
+        .overlay-btns { display: flex; gap: 15px; }
+        .overlay-btn {
+            padding: 15px 30px;
+            border-radius: 12px;
+            border: none;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .btn-save { background: var(--green); color: white; }
+        .btn-skip { background: #444; color: white; }
 
         .loader {
-            border: 4px solid #f3f3f3;
+            border: 4px solid #333;
             border-top: 4px solid var(--green);
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
+            width: 40px; height: 40px;
             animation: spin 1s linear infinite;
-            margin: 20px;
         }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
 
+    <header>
+        <div class="logo">CineMatch AI</div>
+        <button class="btn-cabinet-top" onclick="goCabinet()">&#128100; Cabinet</button>
+    </header>
+
     <div id="screen-home" class="screen active">
-        <h1 class="home-title">CineMatch AI</h1>
-        <div class="menu-grid" id="genre-menu">
-            <!-- Buttons will be generated here -->
-        </div>
-        <button class="menu-btn primary" style="margin-top: 20px; width: 100%; max-width: 380px;" onclick="goCabinet()">&#128100; My Cabinet</button>
+        <h1 class="home-title">Choose a Genre</h1>
+        <div class="menu-grid" id="genre-menu"></div>
     </div>
 
     <div id="screen-duel" class="screen">
@@ -297,20 +262,23 @@
         <h2 class="cab-title">My Favorites</h2>
         <input type="text" id="cab-search" placeholder="Search movies..." oninput="drawCab()">
         <div class="cabinet-list" id="cab-list"></div>
-        <button class="cab-back" onclick="goHome()">Back Home</button>
+        <button class="btn-cabinet-top" style="margin-top: 20px;" onclick="goHome()">Back Home</button>
     </div>
 
     <div class="overlay" id="overlay">
-        <h1>&#127916; FINAL CHOICE!</h1>
-        <p id="ov-name"></p>
-        <div>
-            <button class="overlay-btn" onclick="saveWin()">&#10084;&#65039; Save</button>
-            <button class="overlay-btn" onclick="skipWin()">Skip</button>
+        <div class="overlay-card">
+            <img id="ov-img" src="" alt="Poster">
+            <h2 id="ov-title"></h2>
+            <p id="ov-year" style="color: #aaa;"></p>
+            <p id="ov-desc" style="font-size: 13px; margin-top: 10px; padding: 0 10px;"></p>
+        </div>
+        <div class="overlay-btns">
+            <button class="overlay-btn btn-save" onclick="saveWin()">&#10084;&#65039; Save</button>
+            <button class="overlay-btn btn-skip" onclick="skipWin()">Skip</button>
         </div>
     </div>
 
     <script>
-    // ============ CONFIG ============
     const TMDB_KEY = '07d18de416ced4550e848d8c3ebd444e';
     const BASE_URL = 'https://api.themoviedb.org/3';
 
@@ -322,34 +290,21 @@
         thriller: 53, war: 10751, western: 37
     };
 
-    // ============ STATE ============
     let pool = [];
     let poolIdx = 0;
     let duelWinner = null;
     let duelChallenger = null;
     let savedWinner = null;
 
-    // ============ NAVIGATION ============
-    function hideAll() {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    }
+    // Navigation
+    function hideAll() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); }
+    function goHome() { hideAll(); document.getElementById('screen-home').classList.add('active'); }
+    function goCabinet() { hideAll(); drawCab(); document.getElementById('screen-cab').classList.add('active'); }
 
-    function goHome() {
-        hideAll();
-        document.getElementById('screen-home').classList.add('active');
-    }
-
-    function goCabinet() {
-        hideAll();
-        drawCab();
-        document.getElementById('screen-cab').classList.add('active');
-    }
-
-    // ============ INIT ============
     const tg = window.Telegram.WebApp;
     if (tg) tg.expand();
 
-    // Generate menu buttons
+    // Generate menu
     const genreMenu = document.getElementById('genre-menu');
     Object.keys(GENRES).forEach(key => {
         const btn = document.createElement('button');
@@ -359,7 +314,6 @@
         genreMenu.appendChild(btn);
     });
 
-    // ============ DUEL LOGIC ============
     async function startDuel(genreKey) {
         hideAll();
         document.getElementById('screen-duel').classList.add('active');
@@ -367,25 +321,27 @@
         document.getElementById('duel-box').innerHTML = '';
 
         try {
-            // Fetch 100 movies to get ~50 pairs
             const response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=popularity.desc&page=1`);
             const data = await response.json();
             
-            pool = data.results.map(m => ({
-                id: m.id,
-                t: m.title,
-                y: m.release_date ? m.release_date.split('-')[0] : 'N/A',
-                g: genreKey,
-                d: m.overview,
-                p: `https://image.tmdb.org/t/p/w500${m.poster_path}`
-            }));
+            const favorites = getFavs();
+            // FILTER: Exclude favorites
+            pool = data.results
+                .filter(m => !favorites.some(f => f.id === m.id))
+                .map(m => ({
+                    id: m.id,
+                    t: m.title,
+                    y: m.release_date ? m.release_date.split('-')[0] : 'N/A',
+                    g: genreKey,
+                    d: m.overview,
+                    p: `https://image.tmdb.org/t/p/w500${m.poster_path}`
+                }));
 
-            // Shuffle pool
             pool.sort(() => Math.random() - 0.5);
             poolIdx = 0;
 
             if (pool.length < 2) {
-                alert("Not enough movies in this category. Try another!");
+                alert("Not enough non-favorite movies in this category.");
                 goHome();
                 return;
             }
@@ -397,7 +353,7 @@
             drawDuel();
         } catch (e) {
             console.error(e);
-            alert("Error loading data from TMDB.");
+            alert("Error connecting to TMDB.");
             goHome();
         }
     }
@@ -412,15 +368,13 @@
             box.appendChild(c1);
             box.appendChild(c2);
 
-            c1.onclick = () => pick(c1, c2, 'left');
-            c2.onclick = () => pick(c2, c1, 'right');
+            // LOGIC FIX: Correct direction of flight
+            // If left is clicked, right card flies right.
+            c1.onclick = () => pick(c1, c2, 'right'); 
+            // If right is clicked, left card flies left.
+            c2.onclick = () => pick(c2, c1, 'left');
         } else if (duelWinner) {
-            // No more challengers left in the pool
-            box.innerHTML = `<div class="duel-card" style="cursor:default;">
-                <div class="duel-genre">WINNER</div>
-                <div class="duel-title">${duelWinner.t}</div>
-                <div class="duel-desc">${duelWinner.d}</div>
-            </div>`;
+            box.innerHTML = `<div class="duel-card"><div class="duel-genre">WINNER</div><div class="duel-title">${duelWinner.t}</div><div class="duel-desc">${duelWinner.d}</div></div>`;
             setTimeout(() => showOverlay(duelWinner), 600);
         }
     }
@@ -430,10 +384,11 @@
         d.className = 'duel-card';
         d.innerHTML = `
             <div class="duel-genre">${m.g}</div>
-            <img src="${m.p}" alt="poster" onerror="this.src='https://via.placeholder.com/300x450?text=No+Poster'">
+            <img src="${m.p}" alt="poster">
             <div class="duel-title">${m.t}</div>
             <div class="duel-year">(${m.y})</div>
-            <div class="duel-desc" style="font-size:12px; padding:0 10px;">${m.d.substring(0, 100)}...</div>
+            <div class="duel-desc">${m.d.substring(0, 80)}...</div>
+            <a href="https://www.themoviedb.org/movie/${m.id}" target="_blank" class="btn-tmdb">TMDB Info</a>
         `;
         return d;
     }
@@ -445,16 +400,13 @@
             if (poolIdx < pool.length) {
                 const next = pool[poolIdx];
                 poolIdx++;
-                
-                if (dir === 'left') {
+                if (dir === 'right') {
                     duelChallenger = next;
                 } else {
                     duelWinner = next;
                 }
                 drawDuel();
             } else {
-                // The 'keep' card is the one the user clicked.
-                // We show the movie they actually chose to keep.
                 showOverlay(keep);
             }
         }, 400);
@@ -462,14 +414,16 @@
 
     function showOverlay(movie) {
         savedWinner = movie;
-        document.getElementById('ov-name').textContent = movie.t;
+        document.getElementById('ov-img').src = movie.p;
+        document.getElementById('ov-title').textContent = movie.t;
+        document.getElementById('ov-year').textContent = `(${movie.y})`;
+        document.getElementById('ov-desc').textContent = movie.d;
         document.getElementById('overlay').classList.add('show');
     }
 
     function saveWin() {
         document.getElementById('overlay').classList.remove('show');
         let favs = getFavs();
-        // Use ID for uniqueness
         if (!favs.find(f => f.id === savedWinner.id)) {
             favs.push({ ...savedWinner, w: false });
             setFavs(favs);
@@ -482,14 +436,8 @@
         goHome();
     }
 
-    // ============ CABINET ============
-    function getFavs() {
-        return JSON.parse(localStorage.getItem('cm_favs') || '[]');
-    }
-
-    function setFavs(arr) {
-        localStorage.setItem('cm_favs', JSON.stringify(arr));
-    }
+    function getFavs() { return JSON.parse(localStorage.getItem('cm_favs') || '[]'); }
+    function setFavs(arr) { localStorage.setItem('cm_favs', JSON.stringify(arr)); }
 
     function drawCab() {
         const list = document.getElementById('cab-list');
@@ -499,7 +447,6 @@
         ).sort((a,b) => a.w - b.w);
 
         list.innerHTML = '';
-
         if (favs.length === 0) {
             list.innerHTML = '<p style="color:#666;text-align:center;margin:20px 0;">No movies here yet.</p>';
             return;
@@ -518,7 +465,7 @@
                 <div class="cabinet-card-buttons">
                     <button class="btn ${f.w ? 'btn-watched' : 'btn-watch'}" onclick="toggleW('${f.id}')">${f.w ? 'Watched' : 'Watch'}</button>
                     <button class="btn btn-delete" onclick="delFav('${f.id}')">Delete</button>
-                    <button class="btn btn-kino" onclick="window.open('https://www.kinopoisk.ru/search?query=${encodeURIComponent(f.t)}','_blank')">KinoPoisk</button>
+                    <button class="btn btn-tmdb-cab" onclick="window.open('https://www.themoviedb.org/movie/${f.id}','_blank')">TMDB</button>
                 </div>
             `;
             list.appendChild(card);
