@@ -44,15 +44,13 @@
         }
 
         .logo {
-            font-size: 20px;
+            font-size: 22px;
             font-weight: 800;
             background: linear-gradient(90deg, var(--green), var(--white));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             cursor: pointer;
-            border: none;
-            background: none;
-            padding: 0;
+            padding: 5px;
         }
 
         .btn-cabinet-top {
@@ -147,7 +145,6 @@
             margin-bottom: 10px;
         }
 
-        /* Анимация: улетает в противоположную сторону */
         .fly-left { transform: translateX(-150%) rotate(-20deg); opacity: 0; }
         .fly-right { transform: translateX(150%) rotate(20deg); opacity: 0; }
 
@@ -263,7 +260,7 @@
 <body class="tg-app">
 
     <header>
-        <button class="logo" onclick="goHome()">CineMatch AI</button>
+        <div class="logo" onclick="goHome()">CineMatch AI</div>
         <button class="btn-cabinet-top" onclick="goCabinet()">&#128100; Cabinet</button>
     </header>
 
@@ -309,6 +306,9 @@
         thriller: 53, war: 10751, western: 37
     };
 
+    // Genres that require lower vote counts to ensure a full list
+    const SMALL_GENRES = ['animation', 'family', 'musical', 'tvmovie'];
+
     let pool = [];
     let poolIdx = 0;
     let duelWinner = null;
@@ -340,9 +340,9 @@
         document.getElementById('duel-box').innerHTML = '';
 
         try {
-            // Filtering: Ratings >= 6, Votes >= 100 (except for animation where we lower it)
+            // Adjusted filters: lower vote count for "small" genres to ensure they are never empty
             let minRating = (genreKey === 'animation') ? 5 : 6;
-            let minVotes = (genreKey === 'animation') ? 50 : 100;
+            let minVotes = SMALL_GENRES.includes(genreKey) ? 50 : 100;
 
             const response = await fetch(`${BASE_URL}/discover/movie?api_key=${TMDB_KEY}&with_genres=${GENRES[genreKey]}&sort_by=vote_average.desc&vote_count.gte=${minVotes}&vote_average.gte=${minRating}&page=1`);
             const data = await response.json();
@@ -390,10 +390,10 @@
             box.appendChild(c1);
             box.appendChild(c2);
 
-            // FIXED: Passing object of winner and the DOM element of loser
-            // If we click left card (c1), right card (c2) flies right
+            // CORRECTED ANIMATION DIRECTIONS:
+            // Left card (c1) clicked -> Right card (c2) flies Right
             c1.onclick = () => pick(duelWinner, c2, 'right');
-            // If we click right card (c2), left card (c1) flies left
+            // Right card (c2) clicked -> Left card (c1) flies Left
             c2.onclick = () => pick(duelChallenger, c1, 'left');
         } else if (duelWinner) {
             box.innerHTML = `<div class="duel-card"><div class="duel-genre">WINNER</div><div class="duel-title">${duelWinner.t}</div><div class="duel-desc">${duelWinner.d}</div></div>`;
@@ -415,7 +415,6 @@
         return d;
     }
 
-    // FIXED: winnerMovie is now the data object, discardEl is the HTML element
     function pick(winnerMovie, discardEl, dir) {
         discardEl.classList.add(dir === 'left' ? 'fly-left' : 'fly-right');
         
@@ -466,7 +465,6 @@
         const list = document.getElementById('cab-list');
         const q = document.getElementById('cab-search').value.toLowerCase();
         
-        // Filter out garbage data (objects that don't have a title)
         const favs = getFavs().filter(f => 
             f.t && 
             (f.t.toLowerCase().includes(q) || f.g.toLowerCase().includes(q))
