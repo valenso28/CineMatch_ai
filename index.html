@@ -394,12 +394,14 @@
     const BASE_URL = 'https://api.themoviedb.org/3';
 
     const GENRES = {
-        action: 28, adventure: 16, animation: 17, comedy: 35,
-        crime: 80, documentary: 99, drama: 18, family: 33,
-        fantasy: 12, history: 36, horror: 27, musical: 34,
-        mystery: 53, romance: 10749, scifi: 878, tvmovie: 10748,
+        action: 28, adventure: 16, comedy: 35,
+        crime: 80, documentary: 99, drama: 18,
+        fantasy: 12, history: 36, horror: 27,
+        mystery: 53, romance: 10749, scifi: 878,
         thriller: 53, war: 10751, western: 37
     };
+
+    const SMALL_GENRES = ['animation', 'family', 'musical', 'tvmovie'];
 
     // ═══════════════════════════════════════════════════════
     //  CORS-PROXY FETCH (fix for desktop WebView)
