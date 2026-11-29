@@ -101,7 +101,7 @@
 
         /* HOME */
         .home-title {
-            font-size: 24px;
+            font-size: 28px;
             margin: 20px 0;
             text-align: center;
             flex-shrink: 0;
@@ -120,20 +120,24 @@
             padding: 20px 10px;
             background: var(--card-bg);
             border: 1px solid #333;
-            border-radius: 14px;
+            border-radius: 16px;
             color: var(--white);
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 600;
             text-align: center;
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         /* DUEL */
         .duel-container {
             display: flex;
-            gap: 10px;
+            gap: 15px;
             width: 95%;
             max-width: 600px;
             justify-content: center;
@@ -244,11 +248,7 @@
         .cabinet-card-genre { font-size: 11px; color: var(--green); margin-top: 4px; }
         .cabinet-card-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 
-        .btn {
-            padding: 6px 10px; border-radius: 8px; border: none;
-            font-weight: 700; cursor: pointer; font-size: 11px;
-            user-select: none; -webkit-user-select: none;
-        }
+        .btn { padding: 6px 10px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 11px; }
         .btn-watch { background: var(--green); color: white; }
         .btn-watched { background: #555; color: white; }
         .btn-delete { background: var(--red); color: white; }
@@ -300,18 +300,15 @@
         .btn-save { background: var(--green); color: white; }
         .btn-skip { background: #444; color: white; }
 
-        /* LOADER */
         .loader {
             border: 4px solid #333;
             border-top: 4px solid var(--green);
             border-radius: 50%;
             width: 40px; height: 40px;
             animation: spin 1s linear infinite;
-            margin: 40px auto;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* TOAST */
         .toast {
             position: fixed;
             bottom: calc(30px + var(--safe-bottom));
@@ -372,9 +369,27 @@
     <script>
     'use strict';
 
-    // ═══════════════════════════════════════════════════════
-    //  TELEGRAM WEBAPP INIT
-    // ═══════════════════════════════════════════════════════
+    const TMDB_KEY = '07d18de416ced4550e848d8c3ebd444e';
+    const BASE_URL = 'https://api.themoviedb.org/3';
+
+    const GENRES = {
+        action: 28, adventure: 16, comedy: 35,
+        crime: 80, documentary: 99, drama: 18,
+        fantasy: 12, history: 36, horror: 27,
+        mystery: 53, romance: 10749, scifi: 878,
+        thriller: 53, war: 10751, western: 37
+    };
+
+    let pool = [];
+    let poolIdx = 0;
+    let duelWinner = null;
+    let duelChallenger = null;
+    let savedWinner = null;
+
+    function hideAll() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); }
+    function goHome() { hideAll(); document.getElementById('screen-home').classList.add('active'); }
+    function goCabinet() { hideAll(); drawCab(); document.getElementById('screen-cab').classList.add('active'); }
+
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
     if (tg) {
@@ -382,121 +397,9 @@
         tg.expand();
         try { tg.setHeaderColor('#0f0f0f'); } catch(e) {}
         try { tg.setBackgroundColor('#0f0f0f'); } catch(e) {}
-        try {
-            tg.disableVerticalSwipes();
-        } catch(e) {}
+        try { tg.disableVerticalSwipes(); } catch(e) {}
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  TMDB CONFIG
-    // ═══════════════════════════════════════════════════════
-    const TMDB_KEY = '07d18de416ced4550e848d8c3ebd444e';
-    const BASE_URL = 'https://api.themoviedb.org/3';
-
-    const GENRES = {
-        action: 28, adventure: 16, animation: 17, comedy: 35,
-        crime: 80, documentary: 99, drama: 18, family: 33,
-        fantasy: 12, history: 36, horror: 27, musical: 34,
-        mystery: 53, romance: 10749, scifi: 878, tvmovie: 10748,
-        thriller: 53, war: 10751, western: 37
-    };
-
-    const SMALL_GENRES = ['animation', 'family', 'musical', 'tvmovie'];
-
-    // ═══════════════════════════════════════════════════════
-    //  CORS-PROXY FETCH (fix for desktop WebView)
-    // ═══════════════════════════════════════════════════════
-    const CORS_PROXIES = [
-        (url) => `https://corsproxy.io/?url=${encodeURIComponent(url)}`,
-        (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-        (url) => `https://cors.eu.org/${url}`,
-    ];
-
-    async function tmdbFetch(url) {
-        // 1) Try direct (works on mobile WebView, some environments)
-        try {
-            const ctrl = new AbortController();
-            const timeout = setTimeout(() => ctrl.abort(), 8000);
-            const res = await fetch(url, { signal: ctrl.signal });
-            clearTimeout(timeout);
-            if (res.ok) return await res.json();
-            throw new Error(`HTTP ${res.status}`);
-        } catch (e) {
-            if (e.name === 'AbortError') throw e;
-            // 2) Fallback: try CORS proxies
-            let lastErr = e;
-            for (const proxy of CORS_PROXIES) {
-                try {
-                    const ctrl = new AbortController();
-                    const timeout = setTimeout(() => ctrl.abort(), 10000);
-                    const res = await fetch(proxy(url), { signal: ctrl.signal });
-                    clearTimeout(timeout);
-                    if (res.ok) {
-                        const text = await res.text();
-                        return JSON.parse(text);
-                    }
-                    lastErr = new Error(`Proxy HTTP ${res.status}`);
-                } catch (pe) {
-                    lastErr = pe;
-                }
-            }
-            throw lastErr;
-        }
-    }
-
-    // ═══════════════════════════════════════════════════════
-    //  STATE
-    // ═══════════════════════════════════════════════════════
-    let pool = [];
-    let poolIdx = 0;
-    let duelWinner = null;
-    let duelChallenger = null;
-    let savedWinner = null;
-    let currentScreen = 'home';
-
-    // ═══════════════════════════════════════════════════════
-    //  NAVIGATION
-    // ═══════════════════════════════════════════════════════
-    function hideAll() {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    }
-
-    function showScreen(id) {
-        hideAll();
-        document.getElementById(id).classList.add('active');
-        currentScreen = id.replace('screen-', '');
-    }
-
-    function goHome() {
-        showScreen('screen-home');
-        if (tg && tg.HapticFeedback) {
-            try { tg.HapticFeedback.impactOccurred('light'); } catch(e) {}
-        }
-    }
-
-    function goCabinet() {
-        drawCab();
-        showScreen('screen-cab');
-        if (tg && tg.HapticFeedback) {
-            try { tg.HapticFeedback.impactOccurred('light'); } catch(e) {}
-        }
-    }
-
-    // ═══════════════════════════════════════════════════════
-    //  TOAST
-    // ═══════════════════════════════════════════════════════
-    let toastTimer = null;
-    function showToast(msg, duration = 3000) {
-        const t = document.getElementById('toast');
-        t.textContent = msg;
-        t.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => t.classList.remove('show'), duration);
-    }
-
-    // ═══════════════════════════════════════════════════════
-    //  GENRE MENU
-    // ═══════════════════════════════════════════════════════
     function buildMenu() {
         const menu = document.getElementById('genre-menu');
         menu.innerHTML = '';
@@ -504,17 +407,15 @@
         keys.forEach(key => {
             const btn = document.createElement('button');
             btn.className = 'menu-btn';
-            btn.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+            btn.innerText = key.charAt(0).toUpperCase() + key.slice(1);
             btn.addEventListener('click', () => startDuel(key));
             menu.appendChild(btn);
         });
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  DUEL LOGIC
-    // ═══════════════════════════════════════════════════════
     async function startDuel(genreKey) {
-        showScreen('screen-duel');
+        hideAll();
+        document.getElementById('screen-duel').classList.add('active');
         document.getElementById('duel-loader').style.display = 'block';
         document.getElementById('duel-box').innerHTML = '';
 
@@ -523,85 +424,81 @@
         }
 
         try {
-            const isSmall = SMALL_GENRES.includes(genreKey);
-            const minRating = isSmall ? 4 : 5.5;
-            const minVotes  = isSmall ? 5 : 50;
-            const maxPages  = isSmall ? 5 : 3;
-            const TARGET    = 30;
+            const minRating = 6;
+            const minVotes = 100;
 
             const favorites = getFavs();
-            let allResults  = [];
+            let allResults = [];
+            let currentPage = 1;
+            const maxPages = 4; 
+            const TARGET = 30;
 
-            // --- Main loop with server-side filters ---
-            for (let page = 1; page <= maxPages; page++) {
-                const url = `${BASE_URL}/discover/movie`
-                    + `?api_key=${TMDB_KEY}`
-                    + `&with_genres=${GENRES[genreKey]}`
-                    + `&sort_by=vote_average.desc`
-                    + `&vote_count.gte=${minVotes}`
-                    + `&vote_average.gte=${minRating}`
-                    + `&page=${page}`;
+            while (allResults.length < TARGET && currentPage <= maxPages) {
+                const params = new URLSearchParams({
+                    api_key: TMDB_KEY,
+                    with_genres: GENRES[genreKey],
+                    sort_by: 'vote_average.desc',
+                    vote_count.gte: minVotes,
+                    vote_average.gte: minRating,
+                    page: currentPage
+                });
 
-                let data;
-                try {
-                    data = await tmdbFetch(url);
-                } catch (fetchErr) {
-                    if (page === 1 && allResults.length === 0) throw fetchErr;
-                    break;
-                }
-
+                const url = `${BASE_URL}/discover/movie?${params.toString()}`;
+                const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                
+                if (!response.ok) break;
+                const data = await response.json();
                 const batch = data.results || [];
+
                 const pageResults = batch
                     .filter(m => !favorites.some(f => String(f.id) === String(m.id)))
                     .map(m => ({
                         id: String(m.id),
-                        t:  m.title,
-                        y:  m.release_date ? m.release_date.split('-')[0] : 'N/A',
-                        g:  genreKey,
-                        d:  m.overview || 'No description available.',
-                        p:  m.poster_path
-                            ? `https://image.tmdb.org/t/p/w500${m.poster_path}`
-                            : `https://via.placeholder.com/500x750?text=${encodeURIComponent(m.title || 'No Poster')}`
+                        t: m.title,
+                        y: m.release_date ? m.release_date.split('-')[0] : 'N/A',
+                        g: genreKey,
+                        d: m.overview || 'No description available.',
+                        p: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : `https://via.placeholder.com/500x750?text=${encodeURIComponent(m.title || 'No Poster')}`
                     }));
 
                 allResults = allResults.concat(pageResults);
+                currentPage++;
 
-                if (allResults.length >= TARGET) break;
-                if (batch.length < 20) break;
+                if (pageResults.length === 0 && currentPage > 1) break;
             }
 
-            // --- Fallback: popularity, no quality filters ---
             if (allResults.length < 2) {
-                try {
-                    const fbUrl = `${BASE_URL}/discover/movie`
-                        + `?api_key=${TMDB_KEY}`
-                        + `&with_genres=${GENRES[genreKey]}`
-                        + `&sort_by=popularity.desc`
-                        + `&page=1`;
-                    const fbData = await tmdbFetch(fbUrl);
+                const fbParams = new URLSearchParams({
+                    api_key: TMDB_KEY,
+                    with_genres: GENRES[genreKey],
+                    sort_by: 'popularity.desc',
+                    page: '1'
+                });
+                const fbUrl = `${BASE_URL}/discover/movie?${fbParams.toString()}`;
+                const fbRes = await fetch(fbUrl, { headers: { 'Accept': 'application/json' } });
+                if (fbRes.ok) {
+                    const fbData = await fbRes.json();
                     const fbBatch = (fbData.results || [])
                         .filter(m => !favorites.some(f => String(f.id) === String(m.id)))
                         .map(m => ({
                             id: String(m.id),
-                            t:  m.title,
-                            y:  m.release_date ? m.release_date.split('-')[0] : 'N/A',
-                            g:  genreKey,
-                            d:  m.overview || 'No description available.',
-                            p:  m.poster_path
-                                ? `https://image.tmdb.org/t/p/w500${m.poster_path}`
-                                : `https://via.placeholder.com/500x750?text=${encodeURIComponent(m.title || 'No Poster')}`
+                            t: m.title,
+                            y: m.release_date ? m.release_date.split('-')[0] : 'N/A',
+                            g: genreKey,
+                            d: m.overview || 'No description available.',
+                            p: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : `https://via.placeholder.com/500x750?text=${encodeURIComponent(m.title || 'No Poster')}`
                         }));
-                    const existing = new Set(allResults.map(r => r.id));
-                    allResults = allResults.concat(fbBatch.filter(m => !existing.has(m.id)));
-                } catch (e) { /* already logged */ }
+                    const ids = new Set(allResults.map(r => r.id));
+                    allResults = allResults.concat(fbBatch.filter(m => !ids.has(m.id)));
+                }
             }
 
-            pool   = allResults;
+            pool = allResults;
             pool.sort(() => Math.random() - 0.5);
             poolIdx = 0;
 
             if (pool.length < 2) {
-                showToast('Not enough movies in this category. Try another genre!');
+                showToast('Not enough movies in this category.');
                 if (tg && tg.HapticFeedback) {
                     try { tg.HapticFeedback.notificationOccurred('error'); } catch(e) {}
                 }
@@ -609,7 +506,7 @@
                 return;
             }
 
-            duelWinner     = pool.splice(0, 1)[0];
+            duelWinner = pool.splice(0, 1)[0];
             duelChallenger = pool.splice(0, 1)[0];
 
             document.getElementById('duel-loader').style.display = 'none';
@@ -619,15 +516,12 @@
             console.error('startDuel error:', e);
             showToast('Failed to load movies. Check your connection.');
             if (tg && tg.HapticFeedback) {
-                try { tg.HapticFeedback.notificationOccurred('error'); } catch(e2) {}
+                try { tg.HapticFeedback.notificationOccurred('error'); } catch(e) {}
             }
             setTimeout(goHome, 1800);
         }
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  DUEL RENDER
-    // ═══════════════════════════════════════════════════════
     function drawDuel() {
         const box = document.getElementById('duel-box');
         box.innerHTML = '';
@@ -687,9 +581,6 @@
         }, 420);
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  OVERLAY
-    // ═══════════════════════════════════════════════════════
     function showOverlay(movie) {
         savedWinner = movie;
         document.getElementById('ov-img').src = movie.p;
@@ -717,9 +608,6 @@
         goHome();
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  CABINET
-    // ═══════════════════════════════════════════════════════
     function getFavs() {
         try {
             return JSON.parse(localStorage.getItem('cm_favs') || '[]');
@@ -740,11 +628,11 @@
         const list = document.getElementById('cab-list');
         const searchInput = document.getElementById('cab-search');
         const q = searchInput.value.toLowerCase();
-
+        
         let favs;
         try {
-            favs = getFavs().filter(f =>
-                f && f.id && f.t &&
+            favs = getFavs().filter(f => 
+                f.t && 
                 (f.t.toLowerCase().includes(q) || (f.g && f.g.toLowerCase().includes(q)))
             ).sort((a, b) => (a.w ? 1 : 0) - (b.w ? 1 : 0));
         } catch (e) {
@@ -752,7 +640,6 @@
         }
 
         list.innerHTML = '';
-
         if (favs.length === 0) {
             list.innerHTML = '<p style="color:#666;text-align:center;margin:30px 0;font-size:14px;">No movies here yet.</p>';
             return;
@@ -763,7 +650,7 @@
             card.className = 'cabinet-card';
             const desc = f.d ? f.d.substring(0, 120) + (f.d.length > 120 ? '…' : '') : '';
             card.innerHTML = `
-                <img src="${f.p || ''}" class="cabinet-card-img" alt="poster"
+                <img src="${f.p}" class="cabinet-card-img" alt="poster"
                      onerror="this.style.display='none'">
                 <div class="cabinet-card-info">
                     <span class="cabinet-card-title">${escapeHtml(f.t)}</span>
@@ -804,9 +691,6 @@
         }
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  UTILS
-    // ═══════════════════════════════════════════════════════
     function escapeHtml(str) {
         if (!str) return '';
         const div = document.createElement('div');
@@ -814,9 +698,7 @@
         return div.innerHTML;
     }
 
-    // ═══════════════════════════════════════════════════════
-    //  EVENT BINDING (using addEventListener, not inline)
-    // ═══════════════════════════════════════════════════════
+    // Event binding
     document.getElementById('logo-btn').addEventListener('click', goHome);
     document.getElementById('cab-btn').addEventListener('click', goCabinet);
     document.getElementById('back-home-btn').addEventListener('click', goHome);
@@ -824,7 +706,6 @@
     document.getElementById('ov-skip').addEventListener('click', skipWin);
     document.getElementById('cab-search').addEventListener('input', drawCab);
 
-    // Cabinet buttons (event delegation)
     document.getElementById('cab-list').addEventListener('click', function(e) {
         const btn = e.target.closest('[data-action]');
         if (!btn) return;
@@ -834,7 +715,6 @@
         if (action === 'del') delFav(id);
     });
 
-    // Telegram Back Button
     if (tg && tg.BackButton) {
         try {
             tg.BackButton.onClick(() => {
@@ -849,7 +729,6 @@
         } catch(e) {}
     }
 
-    // Prevent double-tap zoom on mobile
     let lastTouchEnd = 0;
     document.addEventListener('touchend', function(e) {
         const now = Date.now();
@@ -859,12 +738,12 @@
         lastTouchEnd = now;
     }, { passive: false });
 
-    // ═══════════════════════════════════════════════════════
-    //  INIT
-    // ═══════════════════════════════════════════════════════
-    buildMenu();
-    goHome();
+    function initApp() {
+        buildMenu();
+        goHome();
+    }
 
+    window.onload = initApp;
     </script>
 </body>
 </html>
