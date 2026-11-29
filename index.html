@@ -147,6 +147,7 @@
             margin-bottom: 10px;
         }
 
+        /* Анимация: улетает в противоположную сторону */
         .fly-left { transform: translateX(-150%) rotate(-20deg); opacity: 0; }
         .fly-right { transform: translateX(150%) rotate(20deg); opacity: 0; }
 
@@ -182,21 +183,33 @@
             background: var(--card-bg);
             border: 1px solid #333;
             border-radius: 14px;
-            padding: 15px;
+            padding: 12px;
             margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
         }
 
-        .cabinet-card-title { color: var(--green); font-weight: 700; }
-        .cabinet-card-desc { font-size: 12px; color: #bbb; margin: 8px 0; }
-        .cabinet-card-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+        .cabinet-card-img {
+            width: 80px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
 
-        .btn { padding: 8px 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+        .cabinet-card-info { flex: 1; }
+        .cabinet-card-title { color: var(--green); font-weight: 700; font-size: 14px; }
+        .cabinet-card-desc { font-size: 11px; color: #bbb; margin: 5px 0; }
+        .cabinet-card-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+        .btn { padding: 6px 10px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 11px; }
         .btn-watch { background: var(--green); }
         .btn-watched { background: #555; }
         .btn-delete { background: var(--red); }
         .btn-tmdb-cab { background: transparent; border: 1px solid white; color: white; }
 
-        /* OVERLAY (Option B) */
+        /* OVERLAY */
         .overlay {
             position: fixed;
             top: 0; left: 0;
@@ -327,7 +340,7 @@
         document.getElementById('duel-box').innerHTML = '';
 
         try {
-            // Quality settings: lower vote_count for Animation to ensure variety
+            // Filtering: Ratings >= 6, Votes >= 100 (except for animation where we lower it)
             let minRating = (genreKey === 'animation') ? 5 : 6;
             let minVotes = (genreKey === 'animation') ? 50 : 100;
 
@@ -377,9 +390,11 @@
             box.appendChild(c1);
             box.appendChild(c2);
 
-            // Fixed flight direction
-            c1.onclick = () => pick(c1, c2, 'right');
-            c2.onclick = () => pick(c2, c1, 'left');
+            // FIXED: Passing object of winner and the DOM element of loser
+            // If we click left card (c1), right card (c2) flies right
+            c1.onclick = () => pick(duelWinner, c2, 'right');
+            // If we click right card (c2), left card (c1) flies left
+            c2.onclick = () => pick(duelChallenger, c1, 'left');
         } else if (duelWinner) {
             box.innerHTML = `<div class="duel-card"><div class="duel-genre">WINNER</div><div class="duel-title">${duelWinner.t}</div><div class="duel-desc">${duelWinner.d}</div></div>`;
             setTimeout(() => showOverlay(duelWinner), 600);
@@ -400,8 +415,9 @@
         return d;
     }
 
-    function pick(keep, discard, dir) {
-        discard.classList.add(dir === 'left' ? 'fly-left' : 'fly-right');
+    // FIXED: winnerMovie is now the data object, discardEl is the HTML element
+    function pick(winnerMovie, discardEl, dir) {
+        discardEl.classList.add(dir === 'left' ? 'fly-left' : 'fly-right');
         
         setTimeout(() => {
             if (poolIdx < pool.length) {
@@ -414,7 +430,7 @@
                 }
                 drawDuel();
             } else {
-                showOverlay(keep);
+                showOverlay(winnerMovie);
             }
         }, 400);
     }
@@ -449,9 +465,12 @@
     function drawCab() {
         const list = document.getElementById('cab-list');
         const q = document.getElementById('cab-search').value.toLowerCase();
-        const favs = getFavs().filter(f =>
-            f.t.toLowerCase().includes(q) || f.g.toLowerCase().includes(q)
-        ).sort((a,b) => a.w - b.w);
+        
+        // Filter out garbage data (objects that don't have a title)
+        const favs = getFavs().filter(f => 
+            f.t && 
+            (f.t.toLowerCase().includes(q) || f.g.toLowerCase().includes(q))
+        ).sort((a,b) => (a.w ? 1 : 0) - (b.w ? 1 : 0));
 
         list.innerHTML = '';
         if (favs.length === 0) {
@@ -463,16 +482,17 @@
             const card = document.createElement('div');
             card.className = 'cabinet-card';
             card.innerHTML = `
-                <div class="cabinet-card-top">
+                <img src="${f.p}" class="cabinet-card-img" alt="poster">
+                <div class="cabinet-card-info">
                     <span class="cabinet-card-title">${f.t}</span>
                     <span class="cabinet-card-year">(${f.y})</span>
-                    <div class="cabinet-card-genre">${f.g}</div>
-                    <div class="cabinet-card-desc">${f.d}</div>
-                </div>
-                <div class="cabinet-card-buttons">
-                    <button class="btn ${f.w ? 'btn-watched' : 'btn-watch'}" onclick="toggleW('${f.id}')">${f.w ? 'Watched' : 'Watch'}</button>
-                    <button class="btn btn-delete" onclick="delFav('${f.id}')">Delete</button>
-                    <button class="btn btn-tmdb-cab" onclick="window.open('https://www.themoviedb.org/movie/${f.id}','_blank')">TMDB</button>
+                    <div class="cabinet-card-genre" style="font-size:11px;color:var(--green);margin-top:4px;">${f.g}</div>
+                    <div class="cabinet-card-desc" style="margin:5px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">${f.d}</div>
+                    <div class="cabinet-card-buttons">
+                        <button class="btn ${f.w ? 'btn-watched' : 'btn-watch'}" onclick="toggleW('${f.id}')">${f.w ? 'Watched' : 'Watch'}</button>
+                        <button class="btn btn-delete" onclick="delFav('${f.id}')">Delete</button>
+                        <button class="btn btn-tmdb-cab" onclick="window.open('https://www.themoviedb.org/movie/${f.id}','_blank')">TMDB</button>
+                    </div>
                 </div>
             `;
             list.appendChild(card);
